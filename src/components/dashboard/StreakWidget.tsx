@@ -1,9 +1,11 @@
 import { Flame } from "lucide-react";
+import { useAllStudySessions, calcStreak, calcWeeklyActiveDays } from "@/hooks/useAnalytics";
 
 const StreakWidget = () => {
-  const streak = 12;
+  const { data: sessions } = useAllStudySessions();
+  const streak = calcStreak(sessions || []);
+  const activeDays = calcWeeklyActiveDays(sessions || []);
   const days = ["M", "T", "W", "T", "F", "S", "S"];
-  const activeDays = [true, true, true, true, true, false, false];
 
   return (
     <div className="rounded-2xl bg-card border border-border p-4">

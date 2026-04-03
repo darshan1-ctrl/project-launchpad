@@ -1,10 +1,27 @@
 import { Clock, Zap, Target } from "lucide-react";
+import { useAllStudySessions, calcTodayMinutes, calcAvgProductivity } from "@/hooks/useAnalytics";
+import { format, parseISO } from "date-fns";
 
 const StudySummaryCard = () => {
+  const { data: sessions } = useAllStudySessions();
+
+  const today = format(new Date(), "yyyy-MM-dd");
+  const todaySessions = (sessions || []).filter(
+    (s) => format(parseISO(s.started_at), "yyyy-MM-dd") === today
+  );
+  const todayMins = calcTodayMinutes(sessions || []);
+  const completedToday = todaySessions.filter((s) => s.is_completed).length;
+  const avgScore = calcAvgProductivity(todaySessions);
+
+  const formatTime = (mins: number) => {
+    if (mins < 60) return `${mins}m`;
+    return `${Math.floor(mins / 60)}h ${mins % 60}m`;
+  };
+
   const stats = [
-    { label: "Study Time", value: "2h 15m", icon: Clock, color: "text-primary" },
-    { label: "Sessions", value: "4", icon: Zap, color: "text-accent" },
-    { label: "Score", value: "87%", icon: Target, color: "text-[hsl(var(--warning))]" },
+    { label: "Study Time", value: formatTime(todayMins), icon: Clock, color: "text-primary" },
+    { label: "Sessions", value: String(completedToday), icon: Zap, color: "text-accent" },
+    { label: "Score", value: avgScore > 0 ? `${avgScore}%` : "—", icon: Target, color: "text-[hsl(var(--warning))]" },
   ];
 
   return (
