@@ -1,36 +1,36 @@
+import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/contexts/AuthContext";
-import { Button } from "@/components/ui/button";
-import { BookOpen, LogOut } from "lucide-react";
+import StudySummaryCard from "@/components/dashboard/StudySummaryCard";
+import StreakWidget from "@/components/dashboard/StreakWidget";
+import DailyGoalProgress from "@/components/dashboard/DailyGoalProgress";
+import QuickActions from "@/components/dashboard/QuickActions";
+import RecentActivity from "@/components/dashboard/RecentActivity";
+import AISuggestionCard from "@/components/dashboard/AISuggestionCard";
+import UpcomingTasks from "@/components/dashboard/UpcomingTasks";
+import MiniStudyChart from "@/components/dashboard/MiniStudyChart";
 
 const Index = () => {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
+  const firstName = user?.user_metadata?.full_name?.split(" ")[0] || "Student";
 
   return (
-    <div className="min-h-screen bg-background px-4 py-8">
-      <div className="max-w-lg mx-auto space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <h1 className="font-bold text-lg">StudyBuddy</h1>
-              <p className="text-xs text-muted-foreground">{user?.email}</p>
-            </div>
-          </div>
-          <Button variant="ghost" size="icon" onClick={signOut}>
-            <LogOut className="h-4 w-4" />
-          </Button>
+    <AppLayout title="StudyBuddy">
+      <div className="px-4 py-5 space-y-4">
+        <div>
+          <h2 className="text-xl font-bold">Hey, {firstName} 👋</h2>
+          <p className="text-sm text-muted-foreground">Let's make today count</p>
         </div>
 
-        <div className="rounded-2xl bg-primary/5 border border-primary/10 p-6 text-center space-y-3">
-          <h2 className="text-xl font-bold">Welcome! 🎉</h2>
-          <p className="text-sm text-muted-foreground">
-            Your study dashboard is coming soon. Phase 1 authentication is complete.
-          </p>
-        </div>
+        <StudySummaryCard />
+        <QuickActions />
+        <DailyGoalProgress />
+        <AISuggestionCard />
+        <StreakWidget />
+        <MiniStudyChart />
+        <UpcomingTasks />
+        <RecentActivity />
       </div>
-    </div>
+    </AppLayout>
   );
 };
 
