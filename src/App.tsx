@@ -13,6 +13,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Onboarding from "./pages/Onboarding";
 import Study from "./pages/Study";
 import Tasks from "./pages/Tasks";
+import Habits from "./pages/Habits";
 import Stats from "./pages/Stats";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
