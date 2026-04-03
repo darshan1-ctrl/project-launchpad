@@ -1,12 +1,12 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { Home, BookOpen, BarChart3, CheckSquare, User } from "lucide-react";
+import { Home, BookOpen, CheckSquare, Repeat, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
   { path: "/", label: "Home", icon: Home },
   { path: "/study", label: "Study", icon: BookOpen },
   { path: "/tasks", label: "Tasks", icon: CheckSquare },
-  { path: "/stats", label: "Stats", icon: BarChart3 },
+  { path: "/habits", label: "Habits", icon: Repeat },
   { path: "/profile", label: "Profile", icon: User },
 ];
 
