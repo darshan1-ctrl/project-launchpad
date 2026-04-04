@@ -198,7 +198,7 @@ const Study = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {SUBJECTS.map((s) => (
+                  {subjectList.map((s) => (
                     <SelectItem key={s} value={s}>{s}</SelectItem>
                   ))}
                   <SelectItem value="__custom">+ Custom Subject</SelectItem>
