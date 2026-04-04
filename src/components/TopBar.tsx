@@ -25,7 +25,7 @@ interface TopBarProps {
 
 const TopBar = ({ title = "StudyBuddy" }: TopBarProps) => {
   const { user, signOut } = useAuth();
-  const [notifCount] = useState(3);
+  const notifCount = useUnreadCount();
   const [isDark, setIsDark] = useState(
     document.documentElement.classList.contains("dark")
   );
