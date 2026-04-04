@@ -27,15 +27,17 @@ const FloatingActionButton = () => {
   return (
     <div className="fixed bottom-20 right-4 z-50 flex flex-col-reverse items-end gap-2">
       {open &&
-        actions.map(({ icon: Icon, label }, i) => (
+        actions.map((action, i) => {
+          const Icon = action.icon;
+          return (
           <button
-            key={label}
+            key={action.label}
             className={cn(
               "flex items-center gap-2 bg-card shadow-lg rounded-full pl-4 pr-3 py-2.5 text-sm font-medium border border-border",
               "animate-in fade-in slide-in-from-bottom-2",
             )}
             style={{ animationDelay: `${i * 50}ms` }}
-            onClick={() => { setOpen(false); if (a.path) navigate(a.path); }}
+            onClick={() => { setOpen(false); if (action.path) navigate(action.path); }}
           >
             {label}
             <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
