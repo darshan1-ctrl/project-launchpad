@@ -18,10 +18,11 @@ const FAB_ACTIONS: Record<string, { icon: React.ElementType; label: string; path
 
 const FloatingActionButton = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const actions = FAB_ACTIONS[location.pathname] || FAB_ACTIONS["/"];
+  const actions = FAB_ACTIONS[location.pathname] ?? FAB_ACTIONS["/"]!;
 
-  if (!actions) return null;
+  if (!actions || actions.length === 0) return null;
 
   return (
     <div className="fixed bottom-20 right-4 z-50 flex flex-col-reverse items-end gap-2">
