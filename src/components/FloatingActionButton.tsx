@@ -35,7 +35,7 @@ const FloatingActionButton = () => {
               "animate-in fade-in slide-in-from-bottom-2",
             )}
             style={{ animationDelay: `${i * 50}ms` }}
-            onClick={() => setOpen(false)}
+            onClick={() => { setOpen(false); if (a.path) navigate(a.path); }}
           >
             {label}
             <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
