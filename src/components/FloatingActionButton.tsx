@@ -1,45 +1,51 @@
-import { useLocation } from "react-router-dom";
-import { Plus, Play, PenLine, Repeat } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Plus, Play, PenLine, Repeat, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-const FAB_ACTIONS: Record<string, { icon: React.ElementType; label: string }[]> = {
+const FAB_ACTIONS: Record<string, { icon: React.ElementType; label: string; path?: string }[]> = {
   "/": [
-    { icon: Play, label: "Start Study" },
-    { icon: PenLine, label: "Add Task" },
+    { icon: Play, label: "Start Study", path: "/study" },
+    { icon: PenLine, label: "Add Task", path: "/tasks" },
+    { icon: MessageCircle, label: "Ask AI", path: "/chat" },
   ],
   "/tasks": [{ icon: PenLine, label: "New Task" }],
   "/study": [{ icon: Play, label: "Start Session" }],
   "/habits": [{ icon: Repeat, label: "New Habit" }],
+  "/chat": [],
 };
 
 const FloatingActionButton = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const actions = FAB_ACTIONS[location.pathname] || FAB_ACTIONS["/"];
+  const actions = FAB_ACTIONS[location.pathname] ?? FAB_ACTIONS["/"]!;
 
-  if (!actions) return null;
+  if (!actions || actions.length === 0) return null;
 
   return (
     <div className="fixed bottom-20 right-4 z-50 flex flex-col-reverse items-end gap-2">
       {open &&
-        actions.map(({ icon: Icon, label }, i) => (
+        actions.map((action, i) => {
+          const Icon = action.icon;
+          return (
           <button
-            key={label}
+            key={action.label}
             className={cn(
               "flex items-center gap-2 bg-card shadow-lg rounded-full pl-4 pr-3 py-2.5 text-sm font-medium border border-border",
               "animate-in fade-in slide-in-from-bottom-2",
             )}
             style={{ animationDelay: `${i * 50}ms` }}
-            onClick={() => setOpen(false)}
+            onClick={() => { setOpen(false); if (action.path) navigate(action.path); }}
           >
-            {label}
+            {action.label}
             <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
               <Icon className="h-4 w-4 text-primary" />
             </div>
           </button>
-        ))}
+          );
+        })}
 
       <Button
         size="icon"
