@@ -31,7 +31,13 @@ function formatTime(totalSeconds: number) {
 }
 
 const Study = () => {
-  const [subject, setSubject] = useState("Mathematics");
+  const { data: dbSubjects } = useSubjects();
+  const createSubject = useCreateSubject();
+  useRealtimeSessions();
+
+  const subjectList = dbSubjects?.length ? dbSubjects.map((s) => s.name) : FALLBACK_SUBJECTS;
+
+  const [subject, setSubject] = useState(subjectList[0] || "Mathematics");
   const [customSubject, setCustomSubject] = useState("");
   const [method, setMethod] = useState<"pomodoro" | "time-blocking" | "free-flow">("pomodoro");
   const [plannedMinutes, setPlannedMinutes] = useState(30);
