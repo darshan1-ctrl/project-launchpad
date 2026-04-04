@@ -2,17 +2,27 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 
-const DEFAULTS = {
+const DEFAULTS: UserPreferences = {
   daily_study_goal_minutes: 60,
-  preferred_study_method: "pomodoro" as const,
-  theme: "system" as const,
+  preferred_study_method: "pomodoro",
+  theme: "system",
   notification_enabled: true,
   sound_enabled: true,
   break_reminder_enabled: true,
   weekly_report_enabled: true,
 };
 
-export type UserPreferences = typeof DEFAULTS & { id?: string; user_id?: string };
+export interface UserPreferences {
+  id?: string;
+  user_id?: string;
+  daily_study_goal_minutes: number;
+  preferred_study_method: string;
+  theme: string;
+  notification_enabled: boolean;
+  sound_enabled: boolean;
+  break_reminder_enabled: boolean;
+  weekly_report_enabled: boolean;
+}
 
 export function usePreferences() {
   const { user } = useAuth();
