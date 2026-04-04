@@ -1,14 +1,15 @@
 import { Progress } from "@/components/ui/progress";
 import { Target } from "lucide-react";
 import { useAllStudySessions, calcTodayMinutes } from "@/hooks/useAnalytics";
-
-const DAILY_GOAL_MINUTES = 60; // 1 hour default
+import { usePreferences } from "@/hooks/usePreferences";
 
 const DailyGoalProgress = () => {
   const { data: sessions } = useAllStudySessions();
+  const { data: prefs } = usePreferences();
+  const goalMinutes = prefs?.daily_study_goal_minutes ?? 60;
   const todayMins = calcTodayMinutes(sessions || []);
-  const progress = Math.min(Math.round((todayMins / DAILY_GOAL_MINUTES) * 100), 100);
-  const remaining = Math.max(DAILY_GOAL_MINUTES - todayMins, 0);
+  const progress = Math.min(Math.round((todayMins / goalMinutes) * 100), 100);
+  const remaining = Math.max(goalMinutes - todayMins, 0);
 
   return (
     <div className="rounded-2xl bg-card border border-border p-4">

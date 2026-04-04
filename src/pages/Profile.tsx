@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -6,24 +6,62 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   User, Mail, GraduationCap, Bell, Moon, Sun,
-  Download, Trash2, HelpCircle, ChevronRight, Camera, LogOut
+  Download, Trash2, HelpCircle, ChevronRight, Camera, LogOut, Target
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { usePreferences, useUpsertPreferences } from "@/hooks/usePreferences";
 
 const Profile = () => {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
+  const { data: prefs } = usePreferences();
+  const upsertPrefs = useUpsertPreferences();
+
   const [fullName, setFullName] = useState(user?.user_metadata?.full_name || "");
   const [isDark, setIsDark] = useState(document.documentElement.classList.contains("dark"));
-  const [notifStudy, setNotifStudy] = useState(true);
-  const [notifGoals, setNotifGoals] = useState(true);
-  const [notifTips, setNotifTips] = useState(false);
+
+  // Sync local state from DB prefs
+  const [dailyGoal, setDailyGoal] = useState(60);
+  const [studyMethod, setStudyMethod] = useState("pomodoro");
+  const [notifEnabled, setNotifEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [breakReminder, setBreakReminder] = useState(true);
+  const [weeklyReport, setWeeklyReport] = useState(true);
+
+  useEffect(() => {
+    if (prefs) {
+      setDailyGoal(prefs.daily_study_goal_minutes ?? 60);
+      setStudyMethod(prefs.preferred_study_method ?? "pomodoro");
+      setNotifEnabled(prefs.notification_enabled ?? true);
+      setSoundEnabled(prefs.sound_enabled ?? true);
+      setBreakReminder(prefs.break_reminder_enabled ?? true);
+      setWeeklyReport(prefs.weekly_report_enabled ?? true);
+    }
+  }, [prefs]);
 
   const toggleTheme = () => {
+    const next = !isDark;
     document.documentElement.classList.toggle("dark");
-    setIsDark(!isDark);
+    setIsDark(next);
+    upsertPrefs.mutate({ theme: next ? "dark" : "light" });
+  };
+
+  const savePreferences = () => {
+    upsertPrefs.mutate({
+      daily_study_goal_minutes: dailyGoal,
+      preferred_study_method: studyMethod,
+      notification_enabled: notifEnabled,
+      sound_enabled: soundEnabled,
+      break_reminder_enabled: breakReminder,
+      weekly_report_enabled: weeklyReport,
+      theme: isDark ? "dark" : "light",
+    }, {
+      onSuccess: () => toast({ title: "Preferences saved ✓" }),
+      onError: () => toast({ title: "Failed to save", variant: "destructive" }),
+    });
   };
 
   return (
@@ -65,13 +103,49 @@ const Profile = () => {
                 <Input value={user?.user_metadata?.education_level || ""} placeholder="e.g. Undergraduate" />
               </div>
             </div>
-            <Button
-              size="sm"
-              className="w-full"
-              onClick={() => toast({ title: "Profile updated" })}
-            >
+            <Button size="sm" className="w-full" onClick={() => toast({ title: "Profile updated" })}>
               Save Changes
             </Button>
+          </CardContent>
+        </Card>
+
+        {/* Study Preferences */}
+        <Card className="border shadow-sm">
+          <CardContent className="p-4 space-y-4">
+            <h3 className="text-sm font-semibold flex items-center gap-2">
+              <Target className="h-4 w-4 text-muted-foreground" /> Study Preferences
+            </h3>
+            <div className="space-y-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs">Daily Study Goal (minutes)</Label>
+                <div className="flex gap-2">
+                  {[30, 60, 90, 120].map((m) => (
+                    <Button
+                      key={m}
+                      size="sm"
+                      variant={dailyGoal === m ? "default" : "outline"}
+                      className="rounded-full flex-1"
+                      onClick={() => setDailyGoal(m)}
+                    >
+                      {m}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs">Preferred Study Method</Label>
+                <Select value={studyMethod} onValueChange={setStudyMethod}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pomodoro">Pomodoro</SelectItem>
+                    <SelectItem value="time-blocking">Time Blocking</SelectItem>
+                    <SelectItem value="free-flow">Free Flow</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
@@ -83,9 +157,10 @@ const Profile = () => {
             </h3>
             <div className="space-y-3">
               {[
-                { label: "Study Reminders", checked: notifStudy, onChange: setNotifStudy },
-                { label: "Goal Achievements", checked: notifGoals, onChange: setNotifGoals },
-                { label: "AI Study Tips", checked: notifTips, onChange: setNotifTips },
+                { label: "Notifications", checked: notifEnabled, onChange: setNotifEnabled },
+                { label: "Sounds", checked: soundEnabled, onChange: setSoundEnabled },
+                { label: "Break Reminders", checked: breakReminder, onChange: setBreakReminder },
+                { label: "Weekly Report", checked: weeklyReport, onChange: setWeeklyReport },
               ].map(({ label, checked, onChange }) => (
                 <div key={label} className="flex items-center justify-between">
                   <span className="text-sm">{label}</span>
@@ -108,6 +183,11 @@ const Profile = () => {
             </div>
           </CardContent>
         </Card>
+
+        {/* Save All Preferences */}
+        <Button className="w-full" onClick={savePreferences} disabled={upsertPrefs.isPending}>
+          {upsertPrefs.isPending ? "Saving..." : "Save All Preferences"}
+        </Button>
 
         {/* Account Actions */}
         <Card className="border shadow-sm">

@@ -91,6 +91,45 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          action_url: string | null
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          related_entity_id: string | null
+          related_entity_type: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          action_url?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message: string
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          title: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          action_url?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          related_entity_id?: string | null
+          related_entity_type?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       study_sessions: {
         Row: {
           created_at: string
@@ -134,6 +173,42 @@ export type Database = {
           productivity_score?: number | null
           started_at?: string
           subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      subjects: {
+        Row: {
+          color: string
+          created_at: string
+          goal_hours_per_week: number | null
+          icon: string | null
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          goal_hours_per_week?: number | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          goal_hours_per_week?: number | null
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
           updated_at?: string
           user_id?: string
         }
@@ -200,6 +275,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_preferences: {
+        Row: {
+          break_reminder_enabled: boolean
+          created_at: string
+          daily_study_goal_minutes: number
+          id: string
+          notification_enabled: boolean
+          preferred_study_method: string
+          sound_enabled: boolean
+          theme: string
+          updated_at: string
+          user_id: string
+          weekly_report_enabled: boolean
+        }
+        Insert: {
+          break_reminder_enabled?: boolean
+          created_at?: string
+          daily_study_goal_minutes?: number
+          id?: string
+          notification_enabled?: boolean
+          preferred_study_method?: string
+          sound_enabled?: boolean
+          theme?: string
+          updated_at?: string
+          user_id: string
+          weekly_report_enabled?: boolean
+        }
+        Update: {
+          break_reminder_enabled?: boolean
+          created_at?: string
+          daily_study_goal_minutes?: number
+          id?: string
+          notification_enabled?: boolean
+          preferred_study_method?: string
+          sound_enabled?: boolean
+          theme?: string
+          updated_at?: string
+          user_id?: string
+          weekly_report_enabled?: boolean
+        }
+        Relationships: []
       }
     }
     Views: {

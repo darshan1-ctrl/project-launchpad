@@ -7,13 +7,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { useStudyTimer } from "@/hooks/useStudyTimer";
+import { useSubjects, useCreateSubject } from "@/hooks/useSubjects";
+import { useRealtimeSessions } from "@/hooks/useRealtimeSessions";
 import { cn } from "@/lib/utils";
 import {
   Play, Pause, Square, RotateCcw, Coffee, Brain,
   Clock, Timer, Zap, BookOpen, Volume2, VolumeX
 } from "lucide-react";
 
-const SUBJECTS = ["Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Literature", "History", "Economics"];
+const FALLBACK_SUBJECTS = ["Mathematics", "Physics", "Chemistry", "Biology", "Computer Science", "Literature", "History", "Economics"];
 const METHODS = [
   { id: "pomodoro" as const, label: "Pomodoro", icon: Timer, desc: "25 min focus + 5 min break" },
   { id: "time-blocking" as const, label: "Time Block", icon: Clock, desc: "Set a fixed duration" },
@@ -29,7 +31,13 @@ function formatTime(totalSeconds: number) {
 }
 
 const Study = () => {
-  const [subject, setSubject] = useState("Mathematics");
+  const { data: dbSubjects } = useSubjects();
+  const createSubject = useCreateSubject();
+  useRealtimeSessions();
+
+  const subjectList = dbSubjects?.length ? dbSubjects.map((s) => s.name) : FALLBACK_SUBJECTS;
+
+  const [subject, setSubject] = useState(subjectList[0] || "Mathematics");
   const [customSubject, setCustomSubject] = useState("");
   const [method, setMethod] = useState<"pomodoro" | "time-blocking" | "free-flow">("pomodoro");
   const [plannedMinutes, setPlannedMinutes] = useState(30);
@@ -190,7 +198,7 @@ const Study = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {SUBJECTS.map((s) => (
+                  {subjectList.map((s) => (
                     <SelectItem key={s} value={s}>{s}</SelectItem>
                   ))}
                   <SelectItem value="__custom">+ Custom Subject</SelectItem>
