@@ -16,6 +16,7 @@ import Tasks from "./pages/Tasks";
 import Habits from "./pages/Habits";
 import Stats from "./pages/Stats";
 import Profile from "./pages/Profile";
+import Chat from "./pages/Chat";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
