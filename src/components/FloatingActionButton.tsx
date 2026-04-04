@@ -1,17 +1,19 @@
-import { useLocation } from "react-router-dom";
-import { Plus, Play, PenLine, Repeat } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Plus, Play, PenLine, Repeat, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-const FAB_ACTIONS: Record<string, { icon: React.ElementType; label: string }[]> = {
+const FAB_ACTIONS: Record<string, { icon: React.ElementType; label: string; path?: string }[]> = {
   "/": [
-    { icon: Play, label: "Start Study" },
-    { icon: PenLine, label: "Add Task" },
+    { icon: Play, label: "Start Study", path: "/study" },
+    { icon: PenLine, label: "Add Task", path: "/tasks" },
+    { icon: MessageCircle, label: "Ask AI", path: "/chat" },
   ],
   "/tasks": [{ icon: PenLine, label: "New Task" }],
   "/study": [{ icon: Play, label: "Start Session" }],
   "/habits": [{ icon: Repeat, label: "New Habit" }],
+  "/chat": [],
 };
 
 const FloatingActionButton = () => {
