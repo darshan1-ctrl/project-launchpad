@@ -1,18 +1,19 @@
-import { useState } from "react";
-import { Bell, Menu, X } from "lucide-react";
+import NotificationCenter from "@/components/NotificationCenter";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/contexts/AuthContext";
-import { useUnreadCount } from "@/hooks/useNotifications";
 import { NavLink } from "react-router-dom";
 import {
   Settings, HelpCircle, LogOut, BookOpen, Moon, Sun,
-  FileText, Award, Users
+  FileText, Award, Users, Youtube
 } from "lucide-react";
+import { useState } from "react";
 
 const drawerLinks = [
   { path: "/profile", label: "My Profile", icon: Settings },
   { path: "/stats", label: "Statistics", icon: FileText },
+  { path: "/videos", label: "Videos", icon: Youtube },
   { path: "/achievements", label: "Achievements", icon: Award },
   { path: "/study-groups", label: "Study Groups", icon: Users },
   { path: "/help", label: "Help & Support", icon: HelpCircle },
@@ -25,7 +26,6 @@ interface TopBarProps {
 
 const TopBar = ({ title = "StudyBuddy" }: TopBarProps) => {
   const { user, signOut } = useAuth();
-  const notifCount = useUnreadCount();
   const [isDark, setIsDark] = useState(
     document.documentElement.classList.contains("dark")
   );
@@ -40,7 +40,7 @@ const TopBar = ({ title = "StudyBuddy" }: TopBarProps) => {
       <div className="max-w-lg mx-auto flex items-center justify-between h-14 px-4">
         <Sheet>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="shrink-0">
+            <Button variant="ghost" size="icon" className="shrink-0" aria-label="Open menu">
               <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>
@@ -61,7 +61,7 @@ const TopBar = ({ title = "StudyBuddy" }: TopBarProps) => {
               </div>
             </div>
 
-            <div className="p-3 space-y-1">
+            <nav className="p-3 space-y-1" aria-label="Side navigation">
               {drawerLinks.map(({ path, label, icon: Icon }) => (
                 <NavLink
                   key={path}
@@ -94,20 +94,13 @@ const TopBar = ({ title = "StudyBuddy" }: TopBarProps) => {
                 <LogOut className="h-4 w-4" />
                 Sign Out
               </button>
-            </div>
+            </nav>
           </SheetContent>
         </Sheet>
 
         <h1 className="font-bold text-base">{title}</h1>
 
-        <Button variant="ghost" size="icon" className="relative shrink-0">
-          <Bell className="h-5 w-5" />
-          {notifCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-destructive text-destructive-foreground text-[10px] font-bold rounded-full flex items-center justify-center">
-              {notifCount}
-            </span>
-          )}
-        </Button>
+        <NotificationCenter />
       </div>
     </header>
   );
