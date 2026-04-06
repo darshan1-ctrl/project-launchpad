@@ -10,8 +10,9 @@ export function useRealtimeSessions() {
 
   useEffect(() => {
     if (!user) return;
+    const channelName = `sessions-realtime-${user.id}-${Date.now()}`;
     const channel = supabase
-      .channel("sessions-realtime")
+      .channel(channelName)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "study_sessions", filter: `user_id=eq.${user.id}` },
