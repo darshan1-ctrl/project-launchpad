@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useNotifications, useUnreadCount, useMarkNotificationRead, useMarkAllRead } from "@/hooks/useNotifications";
+import { useNotifications, useMarkNotificationRead, useMarkAllRead } from "@/hooks/useNotifications";
 import { formatDistanceToNow } from "date-fns";
 
 const typeIcons: Record<string, React.ElementType> = {
@@ -17,7 +17,7 @@ const typeIcons: Record<string, React.ElementType> = {
 
 const NotificationCenter = () => {
   const { data: notifications = [] } = useNotifications();
-  const unreadCount = useUnreadCount();
+  const unreadCount = notifications.filter((notification) => !notification.is_read).length;
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllRead();
   const [open, setOpen] = useState(false);
