@@ -10,8 +10,9 @@ export function useNotifications() {
   // Realtime subscription
   useEffect(() => {
     if (!user) return;
+    const channelName = `notifications-realtime-${user.id}-${Date.now()}`;
     const channel = supabase
-      .channel("notifications-realtime")
+      .channel(channelName)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
