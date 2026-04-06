@@ -28,7 +28,7 @@ export function useNotifications() {
   useEffect(() => {
     if (!user?.id) return;
 
-    const channelPrefix = `realtime:notifications-realtime-${user.id}`;
+    const channelPrefix = `realtime:${user.id}:notifications`;
     supabase
       .getChannels()
       .filter((channel) => channel.topic.startsWith(channelPrefix))
@@ -38,8 +38,8 @@ export function useNotifications() {
 
     const channelName =
       typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? `notifications-realtime-${user.id}-${crypto.randomUUID()}`
-        : `notifications-realtime-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        ? `${user.id}:notifications-${crypto.randomUUID()}`
+        : `${user.id}:notifications-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
     const channel = supabase
       .channel(channelName)
