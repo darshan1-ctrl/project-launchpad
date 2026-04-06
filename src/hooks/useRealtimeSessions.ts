@@ -10,7 +10,7 @@ export function useRealtimeSessions() {
 
   useEffect(() => {
     if (!user) return;
-    const channelName = `sessions-realtime-${user.id}-${Date.now()}`;
+    const channelName = `${user.id}:sessions-${Date.now()}`;
     const channel = supabase
       .channel(channelName)
       .on(
