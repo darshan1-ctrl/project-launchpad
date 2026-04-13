@@ -5,9 +5,9 @@ import { cn } from "@/lib/utils";
 const tabs = [
   { path: "/", label: "Home", icon: Home },
   { path: "/study", label: "Study", icon: BookOpen },
-  { path: "/tasks", label: "Tasks", icon: CheckSquare },
-  { path: "/habits", label: "Habits", icon: Repeat },
-  { path: "/profile", label: "Profile", icon: User },
+  { path: "/goals", label: "Goals", icon: Target },
+  { path: "/groups", label: "Groups", icon: Users },
+  { path: "/documents", label: "Docs", icon: FileText },
 ];
 
 const BottomNav = () => {
