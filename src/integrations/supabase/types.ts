@@ -38,6 +38,54 @@ export type Database = {
         }
         Relationships: []
       }
+      goals: {
+        Row: {
+          category: string
+          color: string
+          created_at: string
+          current_value: number
+          description: string | null
+          id: string
+          priority: string
+          status: string
+          target_date: string | null
+          target_value: number
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          color?: string
+          created_at?: string
+          current_value?: number
+          description?: string | null
+          id?: string
+          priority?: string
+          status?: string
+          target_date?: string | null
+          target_value?: number
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          color?: string
+          created_at?: string
+          current_value?: number
+          description?: string | null
+          id?: string
+          priority?: string
+          status?: string
+          target_date?: string | null
+          target_value?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       habit_completions: {
         Row: {
           completion_date: string
