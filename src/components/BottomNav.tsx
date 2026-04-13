@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { Home, BookOpen, CheckSquare, Repeat, User } from "lucide-react";
+import { Home, BookOpen, Target, Users, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const tabs = [
