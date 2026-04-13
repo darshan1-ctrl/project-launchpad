@@ -21,6 +21,9 @@ const Stats = lazy(() => import("./pages/Stats"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Chat = lazy(() => import("./pages/Chat"));
 const Videos = lazy(() => import("./pages/Videos"));
+const Goals = lazy(() => import("./pages/Goals"));
+const Groups = lazy(() => import("./pages/Groups"));
+const Documents = lazy(() => import("./pages/Documents"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({
