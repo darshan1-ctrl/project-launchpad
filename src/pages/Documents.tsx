@@ -18,9 +18,9 @@ function formatBytes(bytes: number) {
 }
 
 function getFileIcon(mimeType: string) {
-  if (mimeType.startsWith("image/")) return <Image className="h-5 w-5 text-emerald-500" />;
-  if (mimeType.includes("spreadsheet") || mimeType.includes("csv")) return <FileSpreadsheet className="h-5 w-5 text-green-500" />;
-  if (mimeType.includes("pdf")) return <FileText className="h-5 w-5 text-red-500" />;
+  if (mimeType.startsWith("image/")) return <Image className="h-5 w-5 text-accent" />;
+  if (mimeType.includes("spreadsheet") || mimeType.includes("csv")) return <FileSpreadsheet className="h-5 w-5 text-accent" />;
+  if (mimeType.includes("pdf")) return <FileText className="h-5 w-5 text-destructive" />;
   return <File className="h-5 w-5 text-muted-foreground" />;
 }
 
