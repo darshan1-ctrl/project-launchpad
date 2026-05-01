@@ -108,15 +108,31 @@ const Profile = () => {
         {/* Avatar & Name */}
         <div className="flex flex-col items-center gap-3">
           <div className="relative">
-            <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
-              <User className="w-10 h-10 text-primary" />
+            <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
+              {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-10 h-10 text-primary" />
+              )}
             </div>
-            <button className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg">
+            <button
+              onClick={handleAvatarClick}
+              disabled={uploadAvatar.isPending}
+              className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg disabled:opacity-50"
+              aria-label="Upload avatar"
+            >
               <Camera className="h-3.5 w-3.5" />
             </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleAvatarChange}
+            />
           </div>
           <div className="text-center">
-            <p className="font-bold">{fullName || "Student"}</p>
+            <p className="font-bold">{fullName || profile?.display_name || "Student"}</p>
             <p className="text-xs text-muted-foreground">{user?.email}</p>
           </div>
         </div>
@@ -129,20 +145,20 @@ const Profile = () => {
             </h3>
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <Label className="text-xs">Full Name</Label>
-                <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your name" />
+                <Label className="text-xs">Display Name</Label>
+                <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Your name" maxLength={100} />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Email</Label>
                 <Input value={user?.email || ""} disabled className="opacity-60" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">Education Level</Label>
-                <Input value={user?.user_metadata?.education_level || ""} placeholder="e.g. Undergraduate" />
+                <Label className="text-xs">Bio</Label>
+                <Textarea value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Tell us about yourself" rows={3} maxLength={500} />
               </div>
             </div>
-            <Button size="sm" className="w-full" onClick={() => toast({ title: "Profile updated" })}>
-              Save Changes
+            <Button size="sm" className="w-full" onClick={saveProfile} disabled={updateProfile.isPending}>
+              {updateProfile.isPending ? "Saving..." : "Save Changes"}
             </Button>
           </CardContent>
         </Card>
