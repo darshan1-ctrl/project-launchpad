@@ -1,27 +1,65 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import AppLayout from "@/components/AppLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
-  User, Mail, GraduationCap, Bell, Moon, Sun,
+  User, Bell, Moon, Sun,
   Download, Trash2, HelpCircle, ChevronRight, Camera, LogOut, Target
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { usePreferences, useUpsertPreferences } from "@/hooks/usePreferences";
+import { useProfile, useUpdateProfile, useUploadAvatar } from "@/hooks/useProfile";
 
 const Profile = () => {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
   const { data: prefs } = usePreferences();
   const upsertPrefs = useUpsertPreferences();
+  const { data: profile } = useProfile();
+  const updateProfile = useUpdateProfile();
+  const uploadAvatar = useUploadAvatar();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [fullName, setFullName] = useState(user?.user_metadata?.full_name || "");
+  const [fullName, setFullName] = useState("");
+  const [bio, setBio] = useState("");
   const [isDark, setIsDark] = useState(document.documentElement.classList.contains("dark"));
+
+  useEffect(() => {
+    if (profile) {
+      setFullName(profile.display_name || "");
+      setBio(profile.bio || "");
+    }
+  }, [profile]);
+
+  const handleAvatarClick = () => fileInputRef.current?.click();
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast({ title: "Image too large", description: "Max 5MB", variant: "destructive" });
+      return;
+    }
+    uploadAvatar.mutate(file, {
+      onSuccess: () => toast({ title: "Avatar updated ✓" }),
+      onError: () => toast({ title: "Upload failed", variant: "destructive" }),
+    });
+  };
+
+  const saveProfile = () => {
+    updateProfile.mutate(
+      { display_name: fullName.trim() || null, bio: bio.trim() || null },
+      {
+        onSuccess: () => toast({ title: "Profile updated ✓" }),
+        onError: () => toast({ title: "Failed to save", variant: "destructive" }),
+      }
+    );
+  };
 
   // Sync local state from DB prefs
   const [dailyGoal, setDailyGoal] = useState(60);
