@@ -355,10 +355,15 @@ const Stats = () => {
           </div>
         </div>
 
-        {/* Export */}
-        <Button variant="outline" className="w-full rounded-xl gap-2" onClick={handleExport}>
-          <Download className="h-4 w-4" /> Export Data (CSV)
-        </Button>
+        {/* Export & Share */}
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="outline" className="rounded-xl gap-2" onClick={handleExport}>
+            <Download className="h-4 w-4" /> Export
+          </Button>
+          <Button variant="outline" className="rounded-xl gap-2" onClick={handleShare}>
+            <Share2 className="h-4 w-4" /> Share
+          </Button>
+        </div>
       </div>
     </AppLayout>
   );
