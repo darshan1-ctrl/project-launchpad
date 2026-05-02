@@ -121,6 +121,54 @@ serve(async (req) => {
           },
         },
       });
+    } else if (type === "smart_schedule") {
+      // Compute hour-of-day productivity from sessions
+      const hourlyStats: Record<number, { count: number; totalProd: number }> = {};
+      for (const s of sessions) {
+        if (!s.started_at) continue;
+        const hour = new Date(s.started_at).getHours();
+        hourlyStats[hour] ||= { count: 0, totalProd: 0 };
+        hourlyStats[hour].count += 1;
+        hourlyStats[hour].totalProd += s.productivity_score || 70;
+      }
+      const hourlySummary = Object.entries(hourlyStats)
+        .map(([h, v]) => `${h}:00 → ${v.count} sessions, avg productivity ${Math.round(v.totalProd / v.count)}%`)
+        .join("; ") || "No history yet";
+
+      prompt = `Suggest 3 optimal study time slots for tomorrow based on the student's productivity patterns. Consider their pending tasks and habits.
+
+Hourly performance: ${hourlySummary}
+Other data: ${context}`;
+      toolDefs.push({
+        type: "function",
+        function: {
+          name: "smart_schedule",
+          description: "Return optimal study time slots",
+          parameters: {
+            type: "object",
+            properties: {
+              slots: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    start_time: { type: "string", description: "HH:MM 24h format" },
+                    duration_minutes: { type: "number" },
+                    suggested_subject: { type: "string" },
+                    suggested_method: { type: "string", enum: ["pomodoro", "time-blocking", "free-flow"] },
+                    reason: { type: "string" },
+                  },
+                  required: ["start_time", "duration_minutes", "suggested_subject", "suggested_method", "reason"],
+                  additionalProperties: false,
+                },
+              },
+              insight: { type: "string" },
+            },
+            required: ["slots", "insight"],
+            additionalProperties: false,
+          },
+        },
+      });
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
