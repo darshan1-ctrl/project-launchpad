@@ -6,8 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useFolders, useDocuments, useCreateFolder, useUploadDocument, useDeleteDocument, useDeleteFolder } from "@/hooks/useDocuments";
-import { FileText, FolderPlus, Upload, Trash2, Folder, ArrowLeft, Search, File, Image, FileSpreadsheet } from "lucide-react";
+import { FileText, FolderPlus, Upload, Trash2, Folder, ArrowLeft, Search, File, Image, FileSpreadsheet, FileUp, Sparkles } from "lucide-react";
 import { format } from "date-fns";
+import DocumentViewer from "@/components/documents/DocumentViewer";
+import type { Document } from "@/hooks/useDocuments";
 
 function formatBytes(bytes: number) {
   if (bytes === 0) return "0 B";
@@ -31,6 +33,7 @@ const Documents = () => {
   const [folderName, setFolderName] = useState("");
   const [folderOpen, setFolderOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [viewerDoc, setViewerDoc] = useState<Document | null>(null);
 
   const { data: folders = [] } = useFolders();
   const { data: documents = [], isLoading } = useDocuments(currentFolder);
@@ -94,10 +97,14 @@ const Documents = () => {
               }}>Create</Button>
             </DialogContent>
           </Dialog>
-          <Button size="icon" variant="outline" onClick={() => document.getElementById("file-input")?.click()}>
+          <Button size="icon" variant="outline" onClick={() => document.getElementById("pdf-input")?.click()} title="Upload PDF">
+            <FileUp className="h-4 w-4 text-destructive" />
+          </Button>
+          <Button size="icon" variant="outline" onClick={() => document.getElementById("file-input")?.click()} title="Upload any file">
             <Upload className="h-4 w-4" />
           </Button>
           <input id="file-input" type="file" multiple className="hidden" onChange={e => e.target.files && handleFiles(e.target.files)} />
+          <input id="pdf-input" type="file" accept="application/pdf" multiple className="hidden" onChange={e => e.target.files && handleFiles(e.target.files)} />
         </div>
 
         {/* Breadcrumb */}
@@ -156,11 +163,14 @@ const Documents = () => {
         ) : (
           <div className="space-y-2">
             {filtered.map(doc => (
-              <Card key={doc.id} className="hover:bg-accent/50 transition-colors">
+              <Card key={doc.id} className="hover:bg-accent/50 transition-colors cursor-pointer" onClick={() => setViewerDoc(doc)}>
                 <CardContent className="flex items-center gap-3 p-3">
                   {getFileIcon(doc.mime_type)}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium truncate">{doc.name}</p>
+                    <p className="text-sm font-medium truncate flex items-center gap-1">
+                      {doc.name}
+                      {(doc as any).summary && <Sparkles className="h-3 w-3 text-primary shrink-0" />}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {formatBytes(doc.file_size)} · {format(new Date(doc.created_at), "MMM d, yyyy")}
                     </p>
@@ -169,7 +179,7 @@ const Documents = () => {
                     size="icon"
                     variant="ghost"
                     className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                    onClick={() => deleteDoc.mutate({ id: doc.id, file_path: doc.file_path })}
+                    onClick={(e) => { e.stopPropagation(); deleteDoc.mutate({ id: doc.id, file_path: doc.file_path }); }}
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -179,6 +189,7 @@ const Documents = () => {
           </div>
         )}
       </div>
+      <DocumentViewer doc={viewerDoc} open={!!viewerDoc} onOpenChange={(v) => !v && setViewerDoc(null)} />
     </AppLayout>
   );
 };
