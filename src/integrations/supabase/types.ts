@@ -41,36 +41,45 @@ export type Database = {
       documents: {
         Row: {
           created_at: string
+          extracted_text: string | null
           file_path: string
           file_size: number
           folder_id: string | null
           id: string
           mime_type: string
           name: string
+          summary: string | null
+          summary_generated_at: string | null
           tags: string[] | null
           updated_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
+          extracted_text?: string | null
           file_path: string
           file_size?: number
           folder_id?: string | null
           id?: string
           mime_type?: string
           name: string
+          summary?: string | null
+          summary_generated_at?: string | null
           tags?: string[] | null
           updated_at?: string
           user_id: string
         }
         Update: {
           created_at?: string
+          extracted_text?: string | null
           file_path?: string
           file_size?: number
           folder_id?: string | null
           id?: string
           mime_type?: string
           name?: string
+          summary?: string | null
+          summary_generated_at?: string | null
           tags?: string[] | null
           updated_at?: string
           user_id?: string
