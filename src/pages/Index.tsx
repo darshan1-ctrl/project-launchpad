@@ -8,6 +8,7 @@ import RecentActivity from "@/components/dashboard/RecentActivity";
 import AISuggestionCard from "@/components/dashboard/AISuggestionCard";
 import UpcomingTasks from "@/components/dashboard/UpcomingTasks";
 import MiniStudyChart from "@/components/dashboard/MiniStudyChart";
+import SmartScheduleWidget from "@/components/dashboard/SmartScheduleWidget";
 
 const Index = () => {
   const { user } = useAuth();
@@ -25,6 +26,7 @@ const Index = () => {
         <QuickActions />
         <DailyGoalProgress />
         <AISuggestionCard />
+        <SmartScheduleWidget />
         <StreakWidget />
         <MiniStudyChart />
         <UpcomingTasks />
