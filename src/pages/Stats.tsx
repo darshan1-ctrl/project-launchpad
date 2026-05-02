@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, LineChart, Line, PieChart, Pie, Cell } from "recharts";
 import { format, parseISO, subDays, startOfWeek } from "date-fns";
-import { TrendingUp, TrendingDown, Clock, Zap, Target, Flame, CheckCircle, Award, Calendar, Download } from "lucide-react";
+import { TrendingUp, TrendingDown, Clock, Zap, Target, Flame, CheckCircle, Award, Calendar, Download, Share2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const PERIOD_OPTIONS: { label: string; value: TimePeriod }[] = [
   { label: "7D", value: "day" },
@@ -52,6 +53,7 @@ function getPeriodDays(period: TimePeriod) {
 
 const Stats = () => {
   const [period, setPeriod] = useState<TimePeriod>("week");
+  const { toast } = useToast();
   const { data: allSessions, isLoading: sessionsLoading } = useAllStudySessions();
   const { data: tasks, isLoading: tasksLoading } = useTasks();
   const { data: habitsData } = useHabitsWithCompletions();
@@ -140,6 +142,18 @@ const Stats = () => {
     a.download = `studybuddy-analytics-${format(now, "yyyy-MM-dd")}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleShare = async () => {
+    const hours = Math.round((totalMins / 60) * 10) / 10;
+    const text = `📚 My StudyBuddy progress:\n⏱️ ${hours}h studied\n🔥 ${streak}-day streak\n✅ ${completedTasks} tasks done\n⚡ ${avgProductivity}% avg productivity`;
+    const shareData = { title: "My StudyBuddy progress", text, url: window.location.origin };
+    if (navigator.share) {
+      try { await navigator.share(shareData); } catch {}
+    } else {
+      await navigator.clipboard.writeText(`${text}\n${shareData.url}`);
+      toast({ title: "Copied to clipboard!" });
+    }
   };
 
   const tooltipStyle = {
