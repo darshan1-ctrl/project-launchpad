@@ -20,6 +20,9 @@ export interface Document {
   folder_id: string | null;
   tags: string[];
   created_at: string;
+  extracted_text?: string | null;
+  summary?: string | null;
+  summary_generated_at?: string | null;
 }
 
 export function useFolders() {
