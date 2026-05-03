@@ -11,6 +11,9 @@ import {
   useMyGroups, useGroupMessages, useGroupMembers,
   useCreateGroup, useJoinGroup, useSendGroupMessage, useLeaveGroup,
 } from "@/hooks/useGroups";
+import { useGroupPresence } from "@/hooks/useGroupPresence";
+import GroupTimerPanel from "@/components/groups/GroupTimerPanel";
+import { Circle } from "lucide-react";
 import { Users, Plus, LogIn, Send, ArrowLeft, Copy, UserMinus } from "lucide-react";
 import { format } from "date-fns";
 
@@ -35,6 +38,7 @@ const Groups = () => {
   const leaveGroup = useLeaveGroup();
 
   const selectedGroupData = groups.find(g => g.id === selectedGroup);
+  const { online, typingUsers, setTyping } = useGroupPresence(selectedGroup, user?.user_metadata?.full_name);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -124,7 +128,10 @@ const Groups = () => {
           </Button>
           <div className="flex-1">
             <p className="text-sm font-semibold">{selectedGroupData?.name}</p>
-            <p className="text-xs text-muted-foreground">{members.length} member{members.length !== 1 ? "s" : ""}</p>
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+              <Circle className="h-2 w-2 fill-accent text-accent" />
+              {online.length} online · {members.length} member{members.length !== 1 ? "s" : ""}
+            </p>
           </div>
           <Button
             size="icon"
@@ -150,6 +157,11 @@ const Groups = () => {
           </Button>
         </div>
 
+        {/* Group timer */}
+        <div className="px-4 pt-3">
+          <GroupTimerPanel groupId={selectedGroup} />
+        </div>
+
         {/* Messages */}
         <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
           {messages.length === 0 && (
@@ -172,17 +184,29 @@ const Groups = () => {
           <div ref={messagesEndRef} />
         </div>
 
+        {/* Typing indicator */}
+        {typingUsers.length > 0 && (
+          <p className="px-4 pb-1 text-xs text-muted-foreground italic">
+            {typingUsers.length === 1 ? "Someone is typing…" : `${typingUsers.length} people are typing…`}
+          </p>
+        )}
+
         {/* Input */}
         <div className="flex gap-2 px-4 py-3 border-t">
           <Input
             placeholder="Type a message..."
             value={message}
-            onChange={e => setMessage(e.target.value)}
+            onChange={e => {
+              setMessage(e.target.value);
+              setTyping(e.target.value.length > 0);
+            }}
+            onBlur={() => setTyping(false)}
             onKeyDown={e => {
               if (e.key === "Enter" && !e.shiftKey && message.trim()) {
                 e.preventDefault();
                 sendMessage.mutate({ group_id: selectedGroup, content: message.trim() });
                 setMessage("");
+                setTyping(false);
               }
             }}
           />
