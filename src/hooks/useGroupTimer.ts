@@ -5,8 +5,8 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 
 export interface GroupTimerState {
   status: "idle" | "running" | "paused";
-  startedAt: number | null; // epoch ms when current run started
-  elapsedBeforeStart: number; // seconds accumulated before last start
+  startedAt: number | null;
+  elapsedBeforeStart: number;
   durationMinutes: number;
   hostId: string | null;
 }
@@ -23,13 +23,15 @@ const DEFAULT_STATE: GroupTimerState = {
 export function useGroupTimer(groupId: string | null) {
   const { user } = useAuth();
   const [state, setState] = useState<GroupTimerState>(DEFAULT_STATE);
-  const [tick, setTick] = useState(0);
+  const [, setTick] = useState(0);
   const channelRef = useRef<RealtimeChannel | null>(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   useEffect(() => {
     if (!groupId) return;
     const channel = supabase.channel(`group-timer-${groupId}`, {
-      config: { broadcast: { self: true } },
+      config: { broadcast: { self: false } },
     });
     channelRef.current = channel;
 
@@ -38,9 +40,9 @@ export function useGroupTimer(groupId: string | null) {
         setState(payload as GroupTimerState);
       })
       .on("broadcast", { event: "request" }, () => {
-        // Host answers with current state
-        if (channelRef.current && state.hostId === user?.id) {
-          channelRef.current.send({ type: "broadcast", event: "state", payload: state });
+        const cur = stateRef.current;
+        if (cur.hostId === user?.id && cur.status !== "idle") {
+          channel.send({ type: "broadcast", event: "state", payload: cur });
         }
       })
       .subscribe(async (status) => {
@@ -53,9 +55,8 @@ export function useGroupTimer(groupId: string | null) {
       supabase.removeChannel(channel);
       channelRef.current = null;
     };
-  }, [groupId, user?.id, state]);
+  }, [groupId, user?.id]);
 
-  // Local 1s tick for UI
   useEffect(() => {
     if (state.status !== "running") return;
     const id = window.setInterval(() => setTick((t) => t + 1), 1000);
@@ -81,32 +82,31 @@ export function useGroupTimer(groupId: string | null) {
   );
 
   const pause = useCallback(() => {
-    if (state.status !== "running" || !state.startedAt) return;
-    const extra = Math.floor((Date.now() - state.startedAt) / 1000);
+    const cur = stateRef.current;
+    if (cur.status !== "running" || !cur.startedAt) return;
+    const extra = Math.floor((Date.now() - cur.startedAt) / 1000);
     broadcast({
-      ...state,
+      ...cur,
       status: "paused",
       startedAt: null,
-      elapsedBeforeStart: state.elapsedBeforeStart + extra,
+      elapsedBeforeStart: cur.elapsedBeforeStart + extra,
     });
-  }, [broadcast, state]);
+  }, [broadcast]);
 
   const resume = useCallback(() => {
-    if (state.status !== "paused") return;
-    broadcast({ ...state, status: "running", startedAt: Date.now() });
-  }, [broadcast, state]);
+    const cur = stateRef.current;
+    if (cur.status !== "paused") return;
+    broadcast({ ...cur, status: "running", startedAt: Date.now() });
+  }, [broadcast]);
 
   const reset = useCallback(() => {
-    broadcast({ ...DEFAULT_STATE, hostId: user?.id ?? null, durationMinutes: state.durationMinutes });
-  }, [broadcast, state.durationMinutes, user?.id]);
+    broadcast({ ...DEFAULT_STATE, hostId: user?.id ?? null, durationMinutes: stateRef.current.durationMinutes });
+  }, [broadcast, user?.id]);
 
   const elapsedSeconds =
     state.elapsedBeforeStart +
     (state.status === "running" && state.startedAt ? Math.floor((Date.now() - state.startedAt) / 1000) : 0);
   const remainingSeconds = Math.max(0, state.durationMinutes * 60 - elapsedSeconds);
-
-  // Suppress unused tick warning — tick forces rerender each second
-  void tick;
 
   return { state, elapsedSeconds, remainingSeconds, start, pause, resume, reset };
 }
