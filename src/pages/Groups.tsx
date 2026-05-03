@@ -38,6 +38,7 @@ const Groups = () => {
   const leaveGroup = useLeaveGroup();
 
   const selectedGroupData = groups.find(g => g.id === selectedGroup);
+  const { online, typingUsers, setTyping } = useGroupPresence(selectedGroup, user?.user_metadata?.full_name);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
