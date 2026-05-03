@@ -11,6 +11,9 @@ import {
   useMyGroups, useGroupMessages, useGroupMembers,
   useCreateGroup, useJoinGroup, useSendGroupMessage, useLeaveGroup,
 } from "@/hooks/useGroups";
+import { useGroupPresence } from "@/hooks/useGroupPresence";
+import GroupTimerPanel from "@/components/groups/GroupTimerPanel";
+import { Circle } from "lucide-react";
 import { Users, Plus, LogIn, Send, ArrowLeft, Copy, UserMinus } from "lucide-react";
 import { format } from "date-fns";
 
