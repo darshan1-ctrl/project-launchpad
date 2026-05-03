@@ -1,6 +1,9 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import { initOfflineSync } from "@/lib/offlineQueue";
+
+initOfflineSync();
 
 // Guard SW registration against iframes and preview hosts
 const isInIframe = (() => {
