@@ -9,9 +9,12 @@ import AISuggestionCard from "@/components/dashboard/AISuggestionCard";
 import UpcomingTasks from "@/components/dashboard/UpcomingTasks";
 import MiniStudyChart from "@/components/dashboard/MiniStudyChart";
 import SmartScheduleWidget from "@/components/dashboard/SmartScheduleWidget";
+import NotificationPermissionPrompt from "@/components/NotificationPermissionPrompt";
+import { useSmartReminders } from "@/hooks/useSmartReminders";
 
 const Index = () => {
   const { user } = useAuth();
+  useSmartReminders();
   const firstName = user?.user_metadata?.full_name?.split(" ")[0] || "Student";
 
   return (
@@ -22,6 +25,7 @@ const Index = () => {
           <p className="text-sm text-muted-foreground">Let's make today count</p>
         </div>
 
+        <NotificationPermissionPrompt />
         <StudySummaryCard />
         <QuickActions />
         <DailyGoalProgress />
