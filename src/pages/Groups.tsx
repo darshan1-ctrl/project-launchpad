@@ -128,7 +128,10 @@ const Groups = () => {
           </Button>
           <div className="flex-1">
             <p className="text-sm font-semibold">{selectedGroupData?.name}</p>
-            <p className="text-xs text-muted-foreground">{members.length} member{members.length !== 1 ? "s" : ""}</p>
+            <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+              <Circle className="h-2 w-2 fill-accent text-accent" />
+              {online.length} online · {members.length} member{members.length !== 1 ? "s" : ""}
+            </p>
           </div>
           <Button
             size="icon"
