@@ -14,7 +14,7 @@ import {
 import { useGroupPresence } from "@/hooks/useGroupPresence";
 import GroupTimerPanel from "@/components/groups/GroupTimerPanel";
 import { Circle } from "lucide-react";
-import { Users, Plus, LogIn, Send, ArrowLeft, Copy, UserMinus } from "lucide-react";
+import { Users, Plus, LogIn, Send, ArrowLeft, Copy, UserMinus, KeyRound } from "lucide-react";
 import { format } from "date-fns";
 
 const Groups = () => {
@@ -49,10 +49,18 @@ const Groups = () => {
     return (
       <AppLayout title="Study Groups">
         <div className="p-4 space-y-4">
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-3">
             <Dialog open={createOpen} onOpenChange={setCreateOpen}>
               <DialogTrigger asChild>
-                <Button className="flex-1 gap-2"><Plus className="h-4 w-4" /> Create Group</Button>
+                <button className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-dashed border-primary/40 bg-primary/5 hover:bg-primary/10 transition-colors">
+                  <div className="w-12 h-12 rounded-full bg-primary/15 flex items-center justify-center">
+                    <Users className="h-6 w-6 text-primary" />
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm font-semibold">Create Group</p>
+                    <p className="text-xs text-muted-foreground">Start a new study group</p>
+                  </div>
+                </button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader><DialogTitle>Create Study Group</DialogTitle></DialogHeader>
@@ -71,7 +79,15 @@ const Groups = () => {
             </Dialog>
             <Dialog open={joinOpen} onOpenChange={setJoinOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="flex-1 gap-2"><LogIn className="h-4 w-4" /> Join Group</Button>
+                <button className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-dashed border-accent/40 bg-accent/5 hover:bg-accent/10 transition-colors">
+                  <div className="w-12 h-12 rounded-full bg-accent/15 flex items-center justify-center">
+                    <KeyRound className="h-6 w-6 text-accent" />
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm font-semibold">Join with Code</p>
+                    <p className="text-xs text-muted-foreground">Enter an invite code</p>
+                  </div>
+                </button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader><DialogTitle>Join with Invite Code</DialogTitle></DialogHeader>
