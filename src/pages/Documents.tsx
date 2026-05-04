@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, lazy, Suspense } from "react";
 import AppLayout from "@/components/AppLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -8,8 +8,10 @@ import { useToast } from "@/hooks/use-toast";
 import { useFolders, useDocuments, useCreateFolder, useUploadDocument, useDeleteDocument, useDeleteFolder } from "@/hooks/useDocuments";
 import { FileText, FolderPlus, Upload, Trash2, Folder, ArrowLeft, Search, File, Image, FileSpreadsheet, FileUp, Sparkles } from "lucide-react";
 import { format } from "date-fns";
-import DocumentViewer from "@/components/documents/DocumentViewer";
 import type { Document } from "@/hooks/useDocuments";
+
+// Lazy-load viewer (pulls in react-pdf + tesseract on demand only)
+const DocumentViewer = lazy(() => import("@/components/documents/DocumentViewer"));
 
 function formatBytes(bytes: number) {
   if (bytes === 0) return "0 B";
