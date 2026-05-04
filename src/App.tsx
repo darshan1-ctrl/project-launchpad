@@ -8,6 +8,23 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import ErrorBoundary from "@/components/ErrorBoundary";
 
+// Auto-recover from stale chunk references after a new deploy
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", () => {
+    if (!sessionStorage.getItem("chunk-reloaded")) {
+      sessionStorage.setItem("chunk-reloaded", "1");
+      window.location.reload();
+    }
+  });
+  window.addEventListener("error", (e) => {
+    const msg = e?.message || "";
+    if (msg.includes("Failed to fetch dynamically imported module") && !sessionStorage.getItem("chunk-reloaded")) {
+      sessionStorage.setItem("chunk-reloaded", "1");
+      window.location.reload();
+    }
+  });
+}
+
 // Lazy-loaded pages for code splitting
 const Index = lazy(() => import("./pages/Index"));
 const Login = lazy(() => import("./pages/Login"));
