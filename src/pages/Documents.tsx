@@ -191,7 +191,9 @@ const Documents = () => {
           </div>
         )}
       </div>
-      <DocumentViewer doc={viewerDoc} open={!!viewerDoc} onOpenChange={(v) => !v && setViewerDoc(null)} />
+      <Suspense fallback={null}>
+        {viewerDoc && <DocumentViewer doc={viewerDoc} open={!!viewerDoc} onOpenChange={(v) => !v && setViewerDoc(null)} />}
+      </Suspense>
     </AppLayout>
   );
 };
