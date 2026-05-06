@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Users can only listen to own channels" ON public.messages;
