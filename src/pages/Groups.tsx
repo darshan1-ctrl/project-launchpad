@@ -181,6 +181,14 @@ const Groups = () => {
           <Button
             size="icon"
             variant="ghost"
+            onClick={() => setQrOpen(true)}
+            title="Show QR code"
+          >
+            <QrCode className="h-4 w-4" />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
             onClick={() => {
               navigator.clipboard.writeText(selectedGroupData?.invite_code || "");
               toast({ title: "Invite code copied!" });
@@ -189,6 +197,43 @@ const Groups = () => {
             <Copy className="h-4 w-4" />
           </Button>
           <Button
+            size="icon"
+            variant="ghost"
+            className="text-destructive"
+            onClick={() => {
+              leaveGroup.mutate(selectedGroup, {
+                onSuccess: () => { setSelectedGroup(null); toast({ title: "Left group" }); },
+              });
+            }}
+          >
+            <UserMinus className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <Dialog open={qrOpen} onOpenChange={setQrOpen}>
+          <DialogContent className="sm:max-w-sm">
+            <DialogHeader><DialogTitle>Group Invite QR</DialogTitle></DialogHeader>
+            <div className="flex flex-col items-center gap-3 py-2">
+              {selectedGroupData?.invite_code && (
+                <div className="bg-white p-4 rounded-lg">
+                  <QRCodeSVG
+                    value={`studybuddy:invite:${selectedGroupData.invite_code}`}
+                    size={220}
+                    level="M"
+                  />
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">Code</p>
+              <p className="font-mono text-sm font-semibold tracking-wider">{selectedGroupData?.invite_code}</p>
+              <Button variant="outline" size="sm" className="gap-2" onClick={() => {
+                navigator.clipboard.writeText(selectedGroupData?.invite_code || "");
+                toast({ title: "Invite code copied!" });
+              }}>
+                <Copy className="h-3.5 w-3.5" /> Copy code
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
             size="icon"
             variant="ghost"
             className="text-destructive"
