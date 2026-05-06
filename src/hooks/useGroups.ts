@@ -113,22 +113,16 @@ export function useCreateGroup() {
 }
 
 export function useJoinGroup() {
-  const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (inviteCode: string) => {
-      const { data: group, error: findErr } = await supabase
-        .from("study_groups")
-        .select("id")
-        .eq("invite_code", inviteCode)
-        .maybeSingle();
-      if (findErr) throw findErr;
-      if (!group) throw new Error("Invalid invite code");
-      const { error } = await supabase.from("group_members").insert({
-        group_id: group.id,
-        user_id: user!.id,
+      const code = inviteCode.trim().toLowerCase();
+      if (!code) throw new Error("Invite code required");
+      const { data, error } = await supabase.rpc("join_group_by_invite_code", {
+        _invite_code: code,
       });
-      if (error) throw error;
+      if (error) throw new Error(error.message || "Invalid invite code");
+      return data as string;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["my_groups"] }),
   });

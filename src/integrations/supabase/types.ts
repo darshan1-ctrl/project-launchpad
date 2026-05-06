@@ -646,6 +646,10 @@ export type Database = {
     }
     Functions: {
       get_group_invite_code: { Args: { _group_id: string }; Returns: string }
+      join_group_by_invite_code: {
+        Args: { _invite_code: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
