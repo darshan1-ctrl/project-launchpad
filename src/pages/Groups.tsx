@@ -14,7 +14,9 @@ import {
 import { useGroupPresence } from "@/hooks/useGroupPresence";
 import GroupTimerPanel from "@/components/groups/GroupTimerPanel";
 import { Circle } from "lucide-react";
-import { Users, Plus, LogIn, Send, ArrowLeft, Copy, UserMinus, KeyRound } from "lucide-react";
+import { Users, Plus, LogIn, Send, ArrowLeft, Copy, UserMinus, KeyRound, QrCode, ScanLine } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import QRScanner from "@/components/groups/QRScanner";
 import { format } from "date-fns";
 
 const Groups = () => {
@@ -23,6 +25,8 @@ const Groups = () => {
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [joinOpen, setJoinOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [groupName, setGroupName] = useState("");
   const [groupDesc, setGroupDesc] = useState("");
   const [inviteCode, setInviteCode] = useState("");
@@ -99,6 +103,31 @@ const Groups = () => {
                     onError: (e) => toast({ title: e.message || "Failed to join", variant: "destructive" }),
                   });
                 }} disabled={joinGroup.isPending}>Join</Button>
+                <Button variant="outline" className="w-full gap-2" onClick={() => { setJoinOpen(false); setScanOpen(true); }}>
+                  <ScanLine className="h-4 w-4" /> Scan QR Code
+                </Button>
+              </DialogContent>
+            </Dialog>
+            <Dialog open={scanOpen} onOpenChange={setScanOpen}>
+              <DialogContent>
+                <DialogHeader><DialogTitle>Scan Group QR Code</DialogTitle></DialogHeader>
+                {scanOpen && (
+                  <QRScanner
+                    onScan={(text) => {
+                      // Accept either a raw code or a "studybuddy:invite:<code>" payload
+                      const code = text.startsWith("studybuddy:invite:")
+                        ? text.replace("studybuddy:invite:", "").trim()
+                        : text.trim();
+                      setScanOpen(false);
+                      joinGroup.mutate(code, {
+                        onSuccess: () => toast({ title: "Joined group!" }),
+                        onError: (e) => toast({ title: e.message || "Failed to join", variant: "destructive" }),
+                      });
+                    }}
+                    onError={(msg) => toast({ title: "Camera error", description: msg, variant: "destructive" })}
+                  />
+                )}
+                <p className="text-xs text-muted-foreground text-center">Point your camera at a group's QR code</p>
               </DialogContent>
             </Dialog>
           </div>
@@ -152,6 +181,14 @@ const Groups = () => {
           <Button
             size="icon"
             variant="ghost"
+            onClick={() => setQrOpen(true)}
+            title="Show QR code"
+          >
+            <QrCode className="h-4 w-4" />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
             onClick={() => {
               navigator.clipboard.writeText(selectedGroupData?.invite_code || "");
               toast({ title: "Invite code copied!" });
@@ -172,6 +209,31 @@ const Groups = () => {
             <UserMinus className="h-4 w-4" />
           </Button>
         </div>
+
+        <Dialog open={qrOpen} onOpenChange={setQrOpen}>
+          <DialogContent className="sm:max-w-sm">
+            <DialogHeader><DialogTitle>Group Invite QR</DialogTitle></DialogHeader>
+            <div className="flex flex-col items-center gap-3 py-2">
+              {selectedGroupData?.invite_code && (
+                <div className="bg-white p-4 rounded-lg">
+                  <QRCodeSVG
+                    value={`studybuddy:invite:${selectedGroupData.invite_code}`}
+                    size={220}
+                    level="M"
+                  />
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">Code</p>
+              <p className="font-mono text-sm font-semibold tracking-wider">{selectedGroupData?.invite_code}</p>
+              <Button variant="outline" size="sm" className="gap-2" onClick={() => {
+                navigator.clipboard.writeText(selectedGroupData?.invite_code || "");
+                toast({ title: "Invite code copied!" });
+              }}>
+                <Copy className="h-3.5 w-3.5" /> Copy code
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Group timer */}
         <div className="px-4 pt-3">
