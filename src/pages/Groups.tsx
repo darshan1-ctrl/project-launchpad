@@ -14,7 +14,9 @@ import {
 import { useGroupPresence } from "@/hooks/useGroupPresence";
 import GroupTimerPanel from "@/components/groups/GroupTimerPanel";
 import { Circle } from "lucide-react";
-import { Users, Plus, LogIn, Send, ArrowLeft, Copy, UserMinus, KeyRound } from "lucide-react";
+import { Users, Plus, LogIn, Send, ArrowLeft, Copy, UserMinus, KeyRound, QrCode, ScanLine } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import QRScanner from "@/components/groups/QRScanner";
 import { format } from "date-fns";
 
 const Groups = () => {
