@@ -234,18 +234,6 @@ const Groups = () => {
             </div>
           </DialogContent>
         </Dialog>
-            size="icon"
-            variant="ghost"
-            className="text-destructive"
-            onClick={() => {
-              leaveGroup.mutate(selectedGroup, {
-                onSuccess: () => { setSelectedGroup(null); toast({ title: "Left group" }); },
-              });
-            }}
-          >
-            <UserMinus className="h-4 w-4" />
-          </Button>
-        </div>
 
         {/* Group timer */}
         <div className="px-4 pt-3">
