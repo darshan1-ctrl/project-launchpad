@@ -125,26 +125,34 @@ const Groups = () => {
                 </Button>
               </DialogContent>
             </Dialog>
-            <Dialog open={scanOpen} onOpenChange={setScanOpen}>
+            <Dialog open={scanOpen} onOpenChange={(o) => { setScanOpen(o); if (!o) setManualPayload(""); }}>
               <DialogContent>
                 <DialogHeader><DialogTitle>Scan Group QR Code</DialogTitle></DialogHeader>
                 {scanOpen && (
                   <QRScanner
-                    onScan={(text) => {
-                      // Accept either a raw code or a "studybuddy:invite:<code>" payload
-                      const code = text.startsWith("studybuddy:invite:")
-                        ? text.replace("studybuddy:invite:", "").trim()
-                        : text.trim();
-                      setScanOpen(false);
-                      joinGroup.mutate(code, {
-                        onSuccess: () => toast({ title: "Joined group!" }),
-                        onError: (e) => toast({ title: e.message || "Failed to join", variant: "destructive" }),
-                      });
-                    }}
+                    onScan={(text) => submitInvitePayload(text)}
                     onError={(msg) => toast({ title: "Camera error", description: msg, variant: "destructive" })}
                   />
                 )}
                 <p className="text-xs text-muted-foreground text-center">Point your camera at a group's QR code</p>
+                <div className="flex items-center gap-2 py-1">
+                  <div className="h-px flex-1 bg-border" />
+                  <span className="text-xs text-muted-foreground">or paste manually</span>
+                  <div className="h-px flex-1 bg-border" />
+                </div>
+                <Input
+                  placeholder="Paste invite code or studybuddy:invite:… payload"
+                  value={manualPayload}
+                  onChange={(e) => setManualPayload(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") submitInvitePayload(manualPayload); }}
+                />
+                <Button
+                  className="w-full"
+                  disabled={!manualPayload.trim() || joinGroup.isPending}
+                  onClick={() => submitInvitePayload(manualPayload)}
+                >
+                  Join with pasted code
+                </Button>
               </DialogContent>
             </Dialog>
           </div>
