@@ -27,9 +27,26 @@ const Groups = () => {
   const [joinOpen, setJoinOpen] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const [manualPayload, setManualPayload] = useState("");
   const [groupName, setGroupName] = useState("");
   const [groupDesc, setGroupDesc] = useState("");
   const [inviteCode, setInviteCode] = useState("");
+
+  const submitInvitePayload = (text: string) => {
+    const code = text.startsWith("studybuddy:invite:")
+      ? text.replace("studybuddy:invite:", "").trim()
+      : text.trim();
+    if (!code) {
+      toast({ title: "Enter an invite code or payload", variant: "destructive" });
+      return;
+    }
+    setScanOpen(false);
+    setManualPayload("");
+    joinGroup.mutate(code, {
+      onSuccess: () => toast({ title: "Joined group!" }),
+      onError: (e) => toast({ title: e.message || "Failed to join", variant: "destructive" }),
+    });
+  };
   const [message, setMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
