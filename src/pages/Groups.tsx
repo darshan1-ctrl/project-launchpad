@@ -103,6 +103,31 @@ const Groups = () => {
                     onError: (e) => toast({ title: e.message || "Failed to join", variant: "destructive" }),
                   });
                 }} disabled={joinGroup.isPending}>Join</Button>
+                <Button variant="outline" className="w-full gap-2" onClick={() => { setJoinOpen(false); setScanOpen(true); }}>
+                  <ScanLine className="h-4 w-4" /> Scan QR Code
+                </Button>
+              </DialogContent>
+            </Dialog>
+            <Dialog open={scanOpen} onOpenChange={setScanOpen}>
+              <DialogContent>
+                <DialogHeader><DialogTitle>Scan Group QR Code</DialogTitle></DialogHeader>
+                {scanOpen && (
+                  <QRScanner
+                    onScan={(text) => {
+                      // Accept either a raw code or a "studybuddy:invite:<code>" payload
+                      const code = text.startsWith("studybuddy:invite:")
+                        ? text.replace("studybuddy:invite:", "").trim()
+                        : text.trim();
+                      setScanOpen(false);
+                      joinGroup.mutate(code, {
+                        onSuccess: () => toast({ title: "Joined group!" }),
+                        onError: (e) => toast({ title: e.message || "Failed to join", variant: "destructive" }),
+                      });
+                    }}
+                    onError={(msg) => toast({ title: "Camera error", description: msg, variant: "destructive" })}
+                  />
+                )}
+                <p className="text-xs text-muted-foreground text-center">Point your camera at a group's QR code</p>
               </DialogContent>
             </Dialog>
           </div>
