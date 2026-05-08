@@ -43,6 +43,7 @@ const Goals = lazy(() => import("./pages/Goals"));
 const Groups = lazy(() => import("./pages/Groups"));
 const Documents = lazy(() => import("./pages/Documents"));
 const SearchPage = lazy(() => import("./pages/Search"));
+const Help = lazy(() => import("./pages/Help"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({
