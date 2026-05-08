@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.create_study_group(text, text) FROM PUBLIC, anon;
