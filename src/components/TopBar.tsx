@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { NavLink } from "react-router-dom";
 import {
   Settings, HelpCircle, LogOut, BookOpen, Moon, Sun,
-  FileText, Award, Users, Youtube
+  FileText, Youtube
 } from "lucide-react";
 import { useState } from "react";
 
@@ -14,8 +14,6 @@ const drawerLinks = [
   { path: "/profile", label: "My Profile", icon: Settings },
   { path: "/stats", label: "Statistics", icon: FileText },
   { path: "/videos", label: "Videos", icon: Youtube },
-  { path: "/achievements", label: "Achievements", icon: Award },
-  { path: "/study-groups", label: "Study Groups", icon: Users },
   { path: "/help", label: "Help & Support", icon: HelpCircle },
 ];
 
