@@ -92,7 +92,7 @@ const Groups = () => {
                     if (!groupName.trim()) return;
                     createGroup.mutate({ name: groupName.trim(), description: groupDesc || undefined }, {
                       onSuccess: () => { setGroupName(""); setGroupDesc(""); setCreateOpen(false); toast({ title: "Group created!" }); },
-                      onError: () => toast({ title: "Failed to create group", variant: "destructive" }),
+                      onError: (e) => toast({ title: e.message || "Failed to create group", variant: "destructive" }),
                     });
                   }} disabled={createGroup.isPending}>Create</Button>
                 </div>
