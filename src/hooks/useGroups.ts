@@ -94,19 +94,13 @@ export function useCreateGroup() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (args: { name: string; description?: string }) => {
-      const { data, error } = await supabase
-        .from("study_groups")
-        .insert({ ...args, created_by: user!.id })
-        .select()
-        .single();
-      if (error) throw error;
-      // Auto-add creator as admin member
-      await supabase.from("group_members").insert({
-        group_id: data.id,
-        user_id: user!.id,
-        role: "admin",
+      if (!user) throw new Error("Not authenticated");
+      const { data, error } = await supabase.rpc("create_study_group", {
+        _name: args.name,
+        _description: args.description ?? null,
       });
-      return data as StudyGroup;
+      if (error) throw new Error(error.message || "Failed to create group");
+      return data as unknown as StudyGroup;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["my_groups"] }),
   });

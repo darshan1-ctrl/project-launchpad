@@ -645,6 +645,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_study_group: {
+        Args: { _description?: string; _name: string }
+        Returns: {
+          created_at: string
+          created_by: string
+          description: string | null
+          id: string
+          invite_code: string
+          name: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "study_groups"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       get_group_invite_code: { Args: { _group_id: string }; Returns: string }
       join_group_by_invite_code: {
         Args: { _invite_code: string }
