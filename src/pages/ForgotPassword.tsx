@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { BookOpen, Mail, ArrowLeft, CheckCircle } from "lucide-react";
+import { Mail, ArrowLeft, CheckCircle } from "lucide-react";
+import AppLogo from "@/components/AppLogo";
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -36,8 +37,8 @@ const ForgotPassword = () => {
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-2">
-            <BookOpen className="w-8 h-8 text-primary" />
+          <div className="inline-flex items-center justify-center mb-2">
+            <AppLogo size={72} />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Reset password</h1>
           <p className="text-muted-foreground text-sm">We'll send you a reset link</p>

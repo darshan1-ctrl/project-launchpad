@@ -5,10 +5,11 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useAuth } from "@/contexts/AuthContext";
 import { NavLink } from "react-router-dom";
 import {
-  Settings, HelpCircle, LogOut, BookOpen, Moon, Sun,
+  Settings, HelpCircle, LogOut, Moon, Sun,
   FileText, Youtube
 } from "lucide-react";
 import { useState } from "react";
+import AppLogo from "@/components/AppLogo";
 
 const drawerLinks = [
   { path: "/profile", label: "My Profile", icon: Settings },
@@ -45,8 +46,8 @@ const TopBar = ({ title = "StudyBuddy" }: TopBarProps) => {
           <SheetContent side="left" className="w-72 p-0">
             <div className="p-6 border-b border-border">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-primary" />
+                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
+                  <AppLogo size={36} className="drop-shadow-none" />
                 </div>
                 <div className="min-w-0">
                   <p className="font-semibold text-sm truncate">

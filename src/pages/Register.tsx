@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
-import { BookOpen, Mail, Lock, User, ChevronRight, ChevronLeft, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, User, ChevronRight, ChevronLeft, Eye, EyeOff } from "lucide-react";
+import AppLogo from "@/components/AppLogo";
 
 const EDUCATION_LEVELS = ["High School", "Undergraduate", "Postgraduate", "Self-learner"];
 const SUBJECTS = [
@@ -69,8 +70,8 @@ const Register = () => {
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-2">
-            <BookOpen className="w-8 h-8 text-primary" />
+          <div className="inline-flex items-center justify-center mb-2">
+            <AppLogo size={72} />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Create account</h1>
           <p className="text-muted-foreground text-sm">Step {step} of 3</p>
