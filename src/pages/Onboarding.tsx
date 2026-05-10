@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { BookOpen, Target, Calendar, Bell, ChevronRight, Sparkles, Brain, TrendingUp } from "lucide-react";
+import { Target, Calendar, Bell, ChevronRight, Sparkles, Brain, TrendingUp } from "lucide-react";
+import AppLogo from "@/components/AppLogo";
 
 const STUDY_GOALS = [
   { id: "ace-exams", label: "Ace my exams", icon: Target },
@@ -37,8 +38,8 @@ const Onboarding = () => {
   const steps = [
     // Welcome
     <div key="welcome" className="text-center space-y-6 py-4">
-      <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-primary/10">
-        <BookOpen className="w-10 h-10 text-primary" />
+      <div className="inline-flex items-center justify-center">
+        <AppLogo size={88} />
       </div>
       <div className="space-y-2">
         <h2 className="text-xl font-bold">Welcome to StudyBuddy</h2>
